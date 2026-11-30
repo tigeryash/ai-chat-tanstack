@@ -114,6 +114,8 @@ function useAnimateIconContext() {
 	return context;
 }
 
+// A parent that renders us through `render` / `asChild` (Base UI's TooltipTrigger passes
+// `onMouseLeave`) must not replace these handlers: the hover loop would never stop.
 function composeEventHandlers<E extends React.SyntheticEvent<unknown>>(
 	theirs?: (event: E) => void,
 	ours?: (event: E) => void,
@@ -151,6 +153,10 @@ function AnimateIcon({
 	persistOnAnimateEnd = false,
 	delay = 0,
 	children,
+	onMouseEnter,
+	onMouseLeave,
+	onPointerDown,
+	onPointerUp,
 	...props
 }: AnimateIconProps) {
 	const controls = useAnimation();
@@ -401,14 +407,14 @@ function AnimateIcon({
 	) as AnyProps;
 
 	const handleMouseEnter = composeEventHandlers<React.MouseEvent<HTMLElement>>(
-		childProps.onMouseEnter,
+		composeEventHandlers(childProps.onMouseEnter, onMouseEnter),
 		() => {
 			if (animateOnHover) startAnimation(animateOnHover);
 		},
 	);
 
 	const handleMouseLeave = composeEventHandlers<React.MouseEvent<HTMLElement>>(
-		childProps.onMouseLeave,
+		composeEventHandlers(childProps.onMouseLeave, onMouseLeave),
 		() => {
 			if (animateOnHover || animateOnTap) stopAnimation();
 		},
@@ -416,12 +422,12 @@ function AnimateIcon({
 
 	const handlePointerDown = composeEventHandlers<
 		React.PointerEvent<HTMLElement>
-	>(childProps.onPointerDown, () => {
+	>(composeEventHandlers(childProps.onPointerDown, onPointerDown), () => {
 		if (animateOnTap) startAnimation(animateOnTap);
 	});
 
 	const handlePointerUp = composeEventHandlers<React.PointerEvent<HTMLElement>>(
-		childProps.onPointerUp,
+		composeEventHandlers(childProps.onPointerUp, onPointerUp),
 		() => {
 			if (animateOnTap) stopAnimation();
 		},
