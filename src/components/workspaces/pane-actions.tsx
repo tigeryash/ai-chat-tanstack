@@ -19,13 +19,17 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { useChatStatus } from "@/lib/chat/use-chat-status";
 import { logError } from "@/lib/log";
+import { AddPaneIconButton } from "./add-pane-button";
 
 export interface PaneActionsProps {
 	chat: Chat<UIMessage>;
 	/** "Pane 2", for the controls' names. */
 	label: string;
 	synced: boolean;
-	onSyncedChange: (synced: boolean) => void;
+	/** Undefined with one pane: there's nothing to sync with, so the switch hides. */
+	onSyncedChange?: (synced: boolean) => void;
+	/** The only pane's Add pane icon, as on a single chat. Undefined with more panes. */
+	onAddPane?: () => void;
 	/** Undefined when there's no room that way. */
 	onMoveLeft?: () => void;
 	onMoveRight?: () => void;
@@ -37,13 +41,14 @@ export interface PaneActionsProps {
 
 /**
  * A pane's own controls (roadmaps 3.1 and 3.2) at the end of its header: the Synced toggle, a Stop that
- * stops only this pane (decision 18), moving it, and closing it.
+ * stops only this pane (decision 18), moving it, and closing it. The only pane shows Add pane instead.
  */
 export function PaneActions({
 	chat,
 	label,
 	synced,
 	onSyncedChange,
+	onAddPane,
 	onMoveLeft,
 	onMoveRight,
 	onClose,
@@ -55,20 +60,22 @@ export function PaneActions({
 
 	return (
 		<>
-			<label
-				htmlFor={switchId}
-				title="Synced: typing and sending reach every synced pane"
-				className="flex items-center gap-1.5 px-1 text-muted-foreground text-xs"
-			>
-				<Switch
-					id={switchId}
-					size="sm"
-					checked={synced}
-					onCheckedChange={onSyncedChange}
-					aria-label={`Sync ${label}`}
-				/>
-				<span className="@md/header:inline hidden">Synced</span>
-			</label>
+			{onSyncedChange && (
+				<label
+					htmlFor={switchId}
+					title="Synced: typing and sending reach every synced pane"
+					className="flex items-center gap-1.5 px-1 text-muted-foreground text-xs"
+				>
+					<Switch
+						id={switchId}
+						size="sm"
+						checked={synced}
+						onCheckedChange={onSyncedChange}
+						aria-label={`Sync ${label}`}
+					/>
+					<span className="@md/header:inline hidden">Synced</span>
+				</label>
+			)}
 			{busy && (
 				<Button
 					variant="ghost"
@@ -115,6 +122,7 @@ export function PaneActions({
 					</DropdownMenuContent>
 				</DropdownMenu>
 			)}
+			{onAddPane && <AddPaneIconButton onClick={onAddPane} />}
 			{onClose && (
 				<Button
 					variant="ghost"
