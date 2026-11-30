@@ -603,6 +603,14 @@ on top. Order: R1 first; R2 and R3 can run alongside; R4 after R3; R5 any time.
 - [ ] **R6 Context management (research only, not built yet).** Research compaction (summarise older turns) and
   other strategies (trim, pin, branch to a fresh chat with a summary); output is a research doc, then slices.
   *Status:* research in [context-management-research.md](./context-management-research.md), [PR #121](https://github.com/tigeryash/ai-chat-tanstack/pull/121); waiting for Yash to pick the first slice.
+- [ ] **R7 Local model loading status.** A cold local model can take a while to load, and the pane shows nothing
+  until the first token. Show "Loading <model>…" in the pane while it loads. LM Studio's native `/api/v1/chat`
+  stream sends `model_load.start` / `.progress` (0–1) / `.end` and `prompt_processing.progress`, so it gets a real
+  progress bar. Ollama has no live progress: check `GET /api/ps` before sending, and if the model isn't loaded, show
+  "Loading model…" until the first token. Custom servers keep today's behavior. Both native APIs sit on the saved
+  endpoint's host (the CSP already allows any localhost port); nothing calls them before the endpoint is saved. Done
+  when a cold LM Studio model shows load progress and a cold Ollama model shows the loading line (e2e with stubbed
+  servers), a warm model shows neither, and replies still stream through the AI SDK as before.
 - After R1–R5: 3.9 Insights if Yash still wants it, then 4.0.
 
 ## Phase 4: Agent harness
