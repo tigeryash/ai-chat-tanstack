@@ -199,7 +199,11 @@ export function WorkspaceView({
 			index,
 			label,
 			synced: pane.synced,
-			setSynced: (synced) => save(setPaneSynced(panes, pane.chatId, synced)),
+			// One pane has nothing to sync with, so the switch and the palette's Sync pane hide.
+			setSynced:
+				panes.length > 1
+					? (synced) => save(setPaneSynced(panes, pane.chatId, synced))
+					: undefined,
 			// To the right of this pane (Cmd+\, roadmap R2 S6).
 			addPane: canAddPane(panes, workspace.hiddenPanes.length)
 				? () => runAddPane(pane.chatId)
@@ -231,7 +235,9 @@ export function WorkspaceView({
 							chat={chat}
 							label={label}
 							synced={pane.synced}
-							onSyncedChange={(synced) => controls.setSynced?.(synced)}
+							onSyncedChange={controls.setSynced}
+							// The only pane looks like a single chat: Add pane in its header (the toolbar has one too).
+							onAddPane={panes.length === 1 ? controls.addPane : undefined}
 							onMoveLeft={
 								index > 0
 									? () => save(movePane(panes, pane.chatId, -1))

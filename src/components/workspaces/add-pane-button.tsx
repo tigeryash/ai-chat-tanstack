@@ -42,15 +42,22 @@ export function AddPaneButton({ chatId }: { chatId: string }) {
 					Couldn't add a pane.
 				</span>
 			)}
-			<Button
-				variant="ghost"
-				size="icon-sm"
-				aria-label="Add pane"
-				title="Add pane"
-				onClick={add}
-			>
-				<Columns2Icon />
-			</Button>
+			<AddPaneIconButton onClick={add} />
 		</>
+	);
+}
+
+/** The two-columns Add pane icon: on a single chat, and on a workspace's only pane. */
+export function AddPaneIconButton({ onClick }: { onClick: () => void }) {
+	return (
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			aria-label="Add pane"
+			title="Add pane"
+			onClick={onClick}
+		>
+			<Columns2Icon />
+		</Button>
 	);
 }
