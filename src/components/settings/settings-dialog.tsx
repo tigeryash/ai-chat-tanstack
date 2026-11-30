@@ -92,20 +92,40 @@ export function SettingsDialog({
 		contentRef.current?.scrollTo({ top: 0 });
 	}, [shown]);
 
-	// A search result scrolls to its row, focuses it, and highlights it for a moment.
+	// A search result scrolls to its row, focuses it, and highlights it for a moment. Account rows wait
+	// for the session (`AccountGate`), so a row picked before it loads is revealed once it mounts.
 	useEffect(() => {
 		if (!highlight) return;
-		const row = document.getElementById(settingRowId(highlight.id));
+		const rowId = settingRowId(highlight.id);
 		const content = contentRef.current;
-		if (row && content) {
-			// Scrolls only the section: `scrollIntoView` would also scroll the dialog itself.
-			const offset =
-				row.getBoundingClientRect().top - content.getBoundingClientRect().top;
-			content.scrollTo({ top: content.scrollTop + offset - SCROLL_MARGIN_PX });
+		const reveal = (row: HTMLElement) => {
+			if (content) {
+				// Scrolls only the section: `scrollIntoView` would also scroll the dialog itself.
+				const offset =
+					row.getBoundingClientRect().top - content.getBoundingClientRect().top;
+				content.scrollTo({
+					top: content.scrollTop + offset - SCROLL_MARGIN_PX,
+				});
+			}
+			row.focus({ preventScroll: true });
+		};
+		const row = document.getElementById(rowId);
+		let observer: MutationObserver | undefined;
+		if (row) reveal(row);
+		else if (content) {
+			observer = new MutationObserver(() => {
+				const mounted = document.getElementById(rowId);
+				if (!mounted) return;
+				observer?.disconnect();
+				reveal(mounted);
+			});
+			observer.observe(content, { childList: true, subtree: true });
 		}
-		row?.focus({ preventScroll: true });
 		const timer = setTimeout(() => setHighlight(null), HIGHLIGHT_MS);
-		return () => clearTimeout(timer);
+		return () => {
+			clearTimeout(timer);
+			observer?.disconnect();
+		};
 	}, [highlight]);
 
 	return (
