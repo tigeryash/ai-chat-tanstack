@@ -49,8 +49,12 @@ function aiEngineCopy(): Plugin {
 		apply: "build",
 		enforce: "pre",
 		async resolveId(source, importer, options) {
-			if (source !== "ai" || importer !== AI_ENGINE) return null;
 			if (this.environment.name !== "client") return null;
+			// ai 7.1 splits its dist into index.js plus shared files (one of them imports the gateway), so the
+			// copy's relative imports get copies too; otherwise the page's `ai` and the copy share them.
+			const fromCopy =
+				importer?.endsWith(AI_ENGINE_SUFFIX) && source.startsWith(".");
+			if (!fromCopy && (source !== "ai" || importer !== AI_ENGINE)) return null;
 			const resolved = await this.resolve(source, importer, {
 				...options,
 				skipSelf: true,

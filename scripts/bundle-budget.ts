@@ -39,13 +39,15 @@ const SERVER_FUNCTION = path.join(OUTPUT, "functions/__server.func");
 // /settings raised to 370 by 3.11's Appearance section (it reached 355).
 // Root raised to 198 by Better Auth 1.7's client (it reached 195.2).
 // /w/$workspaceId added by quality audit Q2 slice 5 at 610 (it reached 593.1: /new plus the workspace view).
+// Largest chunk raised to 640 by the Dec 2026 dependency bump (#129): Rolldown now merges the root preloads
+// (28 files, 616 KB) into one 610 KB chunk; nothing was added and root gzip fell from 197.9 to 190.3.
 const BUDGET_KB = {
 	root: 198,
 	login: 240,
 	new: 580,
 	workspace: 610,
 	settings: 370,
-	largestEagerChunkMin: 400,
+	largestEagerChunkMin: 640,
 	sceneChunkMin: 950,
 	css: 24,
 };
