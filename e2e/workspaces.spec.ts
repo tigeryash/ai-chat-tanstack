@@ -125,6 +125,30 @@ test("three panes with their own models: synced and unsynced sends, the Diverged
 	}
 });
 
+test("closed down to one pane, the pane hides Synced and shows Add pane again, like a single chat", async ({
+	page,
+	context,
+}) => {
+	await setUp(context, page, e2eMockModel("alpha"));
+	await openWorkspace(page, 2);
+	await expect(
+		pane(page, 1).getByRole("switch", { name: "Sync Pane 1" }),
+	).toBeVisible();
+
+	await pane(page, 2).getByRole("button", { name: "Close Pane 2" }).click();
+	await expect(panes(page)).toHaveCount(1);
+	await expect(pane(page, 1).getByRole("switch")).toHaveCount(0);
+
+	await pane(page, 1).getByRole("button", { name: "Add pane" }).click();
+	await expect(panes(page)).toHaveCount(2);
+	await expect(
+		pane(page, 1).getByRole("button", { name: "Add pane" }),
+	).toHaveCount(0);
+	await expect(
+		pane(page, 2).getByRole("switch", { name: "Sync Pane 2" }),
+	).toBeVisible();
+});
+
 test("the composer's Stop stops every synced pane; a pane's own Stop only that pane", async ({
 	page,
 	context,
